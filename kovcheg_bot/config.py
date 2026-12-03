@@ -19,7 +19,8 @@ def load_dotenv(path: str = ".env") -> None:
 
 @dataclass
 class Config:
-    token: str
+    token: str = ""
+    max_token: str = ""
     db_path: str = "bot.db"
     admin_id: int = 0
     policy_url: str = ""
@@ -31,6 +32,11 @@ class Config:
     mail_to: str = ""
     mail_from: str = ""
 
+    def db_for(self, channel: str) -> str:
+        """Своя база на каждый мессенджер: идентификаторы Telegram и MAX могут совпасть."""
+        root, ext = os.path.splitext(self.db_path)
+        return self.db_path if channel == "tg" else "%s-%s%s" % (root, channel, ext)
+
     @property
     def mail_ready(self) -> bool:
         return bool(self.smtp_host and self.smtp_user and self.smtp_password and self.mail_to)
@@ -40,10 +46,12 @@ class Config:
         load_dotenv()
         env = os.environ.get
         token = env("BOT_TOKEN", "").strip()
-        if not token:
-            raise SystemExit("Не задан BOT_TOKEN: впишите токен от @BotFather в файл .env (см. README).")
+        max_token = env("MAX_BOT_TOKEN", "").strip()
+        if not token and not max_token:
+            raise SystemExit("Не задан ни BOT_TOKEN (Telegram), ни MAX_BOT_TOKEN (MAX): впишите хотя бы один в .env (см. README).")
         return Config(
             token=token,
+            max_token=max_token,
             db_path=env("DB_PATH", "bot.db"),
             admin_id=int(env("ADMIN_ID", "0") or 0),
             policy_url=env("POLICY_URL", ""),

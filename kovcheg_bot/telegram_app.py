@@ -32,8 +32,8 @@ async def send(message: Message, replies):
 
 
 def build(cfg: Config):
-    store = SqliteStore(cfg.db_path)
-    flow = Flow(store, notify=mailer.notifier(cfg), policy_url=cfg.policy_url, testers_url=cfg.testers_url)
+    store = SqliteStore(cfg.db_for("tg"))
+    flow = Flow(store, notify=mailer.notifier(cfg), policy_url=cfg.policy_url, channel="tg")
     router = Router()
 
     def who(obj) -> User:

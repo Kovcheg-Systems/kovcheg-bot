@@ -6,14 +6,16 @@ cd "$(dirname "$0")"
 
 if [ ! -f .env ]; then
   echo ">> Первый запуск: настройка"
-  read -r -s -p "Токен бота от @BotFather (ввод не виден): " TOKEN; echo
-  [ -n "$TOKEN" ] || { echo "Токен пустой, выход."; exit 1; }
+  read -r -s -p "Токен Telegram-бота от @BotFather (ввод не виден; Enter, если Telegram не нужен): " TOKEN; echo
+  read -r -s -p "Токен MAX-бота (ввод не виден; Enter, если MAX не нужен): " MAXTOKEN; echo
+  [ -n "$TOKEN$MAXTOKEN" ] || { echo "Оба токена пустые, выход."; exit 1; }
   read -r -p "Ваш числовой Telegram-id (@userinfobot): " ADMIN
-  read -r -p "Ссылка на политику [https://kovcheg-systems.ru/privacy.html]: " POLICY
-  POLICY="${POLICY:-https://kovcheg-systems.ru/privacy.html}"
+  read -r -p "Ссылка на политику [https://kovcheg-systems.ru/doc-privacy.html]: " POLICY
+  POLICY="${POLICY:-https://kovcheg-systems.ru/doc-privacy.html}"
   umask 077
   cat > .env <<EOF
 BOT_TOKEN=$TOKEN
+MAX_BOT_TOKEN=$MAXTOKEN
 ADMIN_ID=${ADMIN:-0}
 POLICY_URL=$POLICY
 TESTERS_URL=
