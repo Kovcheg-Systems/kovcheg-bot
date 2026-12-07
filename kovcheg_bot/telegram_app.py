@@ -31,6 +31,22 @@ async def send(message: Message, replies):
         await message.answer(reply.text, reply_markup=keyboard(reply), disable_web_page_preview=True)
 
 
+GROUP_HINT = ("Здравствуйте! Я бот Системы Ковчег. Чтобы узнать о продуктах, оставить заявку или вопрос, "
+              "напишите мне в личные сообщения: так ваши данные не попадут в общий чат.")
+GROUP_BUTTON = "Написать боту"
+
+
+def is_addressed(text: str, username: str, reply_to_bot: bool) -> bool:
+    """В группе бот отвечает только на обращение: упоминание, ответ на его сообщение или команду ему."""
+    if reply_to_bot:
+        return True
+    t = (text or "").lower()
+    u = username.lower()
+    if not u:
+        return False
+    return ("@" + u) in t
+
+
 def build(cfg: Config):
     store = SqliteStore(cfg.db_path)
     flow = Flow(store, notify=mailer.notifier(cfg), policy_url=cfg.policy_url, testers_url=cfg.testers_url)
@@ -38,6 +54,19 @@ def build(cfg: Config):
 
     def who(obj) -> User:
         return User(obj.from_user.id, obj.from_user.username or "")
+
+    @router.message(F.chat.type.in_({"group", "supergroup"}))
+    async def on_group(message: Message):
+        # В группе ничего не сохраняем и не ведём диалог: только короткий ответ со ссылкой на личный чат.
+        me = await message.bot.me()
+        reply_to_bot = bool(message.reply_to_message and message.reply_to_message.from_user
+                            and message.reply_to_message.from_user.id == me.id)
+        text = message.text or message.caption or ""
+        if not is_addressed(text, me.username or "", reply_to_bot):
+            return
+        markup = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
+            text=GROUP_BUTTON, url="https://t.me/%s?start=group" % me.username)]])
+        await message.reply(GROUP_HINT, reply_markup=markup)
 
     @router.message(CommandStart())
     async def on_start(message: Message, command: CommandObject):
