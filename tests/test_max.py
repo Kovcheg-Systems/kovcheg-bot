@@ -124,3 +124,12 @@ def test_myid_command_tells_own_id():
     h, sent, *_ = make()
     run(h.on_text(4242, "x", "/myid"))
     assert "4242" in sent[0][1][0].text
+
+
+def test_config_survives_non_numeric_admin_id(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("MAX_BOT_TOKEN", "x")
+    monkeypatch.setenv("ADMIN_ID", "@some_bot")
+    monkeypatch.setenv("MAX_ADMIN_ID", "id123_bot")
+    cfg = Config.from_env()
+    assert cfg.admin_id == 0 and cfg.max_admin_id == 0

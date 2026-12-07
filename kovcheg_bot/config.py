@@ -17,6 +17,16 @@ def load_dotenv(path: str = ".env") -> None:
             os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
 
 
+def _int(name: str) -> int:
+    """Число из переменной окружения; если там не число (например, ник бота), берём 0 и пишем предупреждение."""
+    raw = os.environ.get(name, "0").strip() or "0"
+    try:
+        return int(raw)
+    except ValueError:
+        print("Предупреждение: %s должно быть числом, а там другое значение; принято 0. Поправьте .env." % name)
+        return 0
+
+
 @dataclass
 class Config:
     token: str = ""
@@ -49,14 +59,14 @@ class Config:
         return Config(
             token=token,
             db_path=env("DB_PATH", "bot.db"),
-            admin_id=int(env("ADMIN_ID", "0") or 0),
+            admin_id=_int("ADMIN_ID"),
             max_token=max_token,
-            max_admin_id=int(env("MAX_ADMIN_ID", "0") or 0),
+            max_admin_id=_int("MAX_ADMIN_ID"),
             max_db_path=env("MAX_DB_PATH", ""),
             policy_url=env("POLICY_URL", ""),
             testers_url=env("TESTERS_URL", ""),
             smtp_host=env("SMTP_HOST", ""),
-            smtp_port=int(env("SMTP_PORT", "465") or 465),
+            smtp_port=_int("SMTP_PORT") or 465,
             smtp_user=env("SMTP_USER", ""),
             smtp_password=env("SMTP_PASSWORD", ""),
             mail_to=env("MAIL_TO", ""),
