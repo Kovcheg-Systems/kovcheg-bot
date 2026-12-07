@@ -8,6 +8,7 @@ from datetime import datetime
 from email.message import EmailMessage
 
 from .config import Config
+from .ids import platform_of
 from .flow import Application
 
 log = logging.getLogger("kovcheg_bot.mail")
@@ -22,8 +23,8 @@ def build_message(app: Application, cfg: Config) -> EmailMessage:
     msg["From"] = cfg.mail_from
     msg["To"] = cfg.mail_to
     msg.set_content(
-        "Тип: %s\nНаправление: %s\nИсточник: %s\nTelegram: %s (id %s)\nКонтакт: %s\nВремя: %s\n\nЗадача:\n%s\n"
-        % (KINDS.get(app.kind, app.kind), app.tag, app.source, app.username or "-", app.uid, app.contact, when, app.task or "-"))
+        "Тип: %s\nНаправление: %s\nИсточник: %s\nМессенджер: %s, имя %s (id %s)\nКонтакт: %s\nВремя: %s\n\nЗадача:\n%s\n"
+        % (KINDS.get(app.kind, app.kind), app.tag, app.source, platform_of(app.uid), app.username or "-", abs(app.uid), app.contact, when, app.task or "-"))
     return msg
 
 

@@ -51,6 +51,10 @@ def build(cfg: Config):
     async def on_privacy(message: Message):
         await send(message, flow.privacy())
 
+    @router.message(Command("myid"))
+    async def on_myid(message: Message):
+        await message.answer("Ваш идентификатор в Telegram: %d" % message.from_user.id)
+
     @router.message(Command("stats"))
     async def on_stats(message: Message):
         if not cfg.admin_id or message.from_user.id != cfg.admin_id:
