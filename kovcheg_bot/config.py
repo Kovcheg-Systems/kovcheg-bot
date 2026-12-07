@@ -19,9 +19,12 @@ def load_dotenv(path: str = ".env") -> None:
 
 @dataclass
 class Config:
-    token: str
+    token: str = ""
     db_path: str = "bot.db"
     admin_id: int = 0
+    max_token: str = ""
+    max_admin_id: int = 0
+    max_db_path: str = ""
     policy_url: str = ""
     testers_url: str = ""
     smtp_host: str = ""
@@ -40,12 +43,16 @@ class Config:
         load_dotenv()
         env = os.environ.get
         token = env("BOT_TOKEN", "").strip()
-        if not token:
-            raise SystemExit("Не задан BOT_TOKEN: впишите токен от @BotFather в файл .env (см. README).")
+        max_token = env("MAX_BOT_TOKEN", "").strip()
+        if not token and not max_token:
+            raise SystemExit("Не задан ни BOT_TOKEN (Telegram), ни MAX_BOT_TOKEN (MAX): впишите токен в файл .env (см. README).")
         return Config(
             token=token,
             db_path=env("DB_PATH", "bot.db"),
             admin_id=int(env("ADMIN_ID", "0") or 0),
+            max_token=max_token,
+            max_admin_id=int(env("MAX_ADMIN_ID", "0") or 0),
+            max_db_path=env("MAX_DB_PATH", ""),
             policy_url=env("POLICY_URL", ""),
             testers_url=env("TESTERS_URL", ""),
             smtp_host=env("SMTP_HOST", ""),
